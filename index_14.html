@@ -1,0 +1,1431 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FXBiti Stop Out Calculator</title>
+<style>
+  :root{
+    --bg:#f4f6f9;
+    --bg-glow:#eef1f6;
+    --panel:#ffffff;
+    --panel2:#f6f8fb;
+    --panel3:#eef1f680;
+    --border:#e4e8ef;
+    --border-soft:#edf0f5;
+    --text:#1c2530;
+    --muted:#6b7787;
+    --muted2:#98a2b0;
+    --accent:#3d7bfa;
+    --accent-glow:#3d7bfa22;
+    --green:#1fa971;
+    --red:#e5455f;
+    --amber:#d98a1f;
+    --on-accent:#ffffff;
+    --glow1:#3d7bfa14;
+    --glow2:#1fa97114;
+    --logo-text:#ffffff;
+    --logo-shadow:#3d7bfa66;
+    --panel-shadow:0 1px 2px 0 #1c25300a, 0 8px 24px -18px #1c25301a;
+    --row-danger-bg:#fdecef;
+    --row-warn-bg:#fdf3e3;
+    --row-danger-border:#e5455f4d;
+    --row-warn-border:#d98a1f4d;
+    --btn-danger-hover-bg:#e5455f14;
+    --btn-danger-hover-border:#e5455f4d;
+    --banner-ok-border:#1fa97140;
+    --banner-ok-bg:#f0faf6;
+    --banner-warn-border:#d98a1f40;
+    --banner-warn-bg:#fdf6ea;
+    --banner-danger-border:#e5455f40;
+    --banner-danger-bg:#fdeef1;
+    --pulse-a:#e5455f22;
+    --pulse-b:#e5455f00;
+    --sim-stat-border:#3d7bfa40;
+    --sim-stat-bg:linear-gradient(180deg,#eef4ff,#f8fafd);
+    --badge-text:#0a0e14;
+    --mono:'SF Mono','JetBrains Mono','Consolas','Menlo',monospace;
+    --sans:-apple-system,BlinkMacSystemFont,'Segoe UI',Inter,Roboto,Arial,sans-serif;
+  }
+  [data-theme="dark"]{
+    --bg:#0a0e14;
+    --bg-glow:#0f1520;
+    --panel:#12181f;
+    --panel2:#1a2129;
+    --panel3:#20293380;
+    --border:#242e3a;
+    --border-soft:#1b232c;
+    --text:#eef2f6;
+    --muted:#7b8a9a;
+    --muted2:#54636f;
+    --accent:#4d8dff;
+    --accent-glow:#4d8dff33;
+    --green:#2dd88f;
+    --red:#ff5c72;
+    --amber:#ffb84d;
+    --on-accent:#0a0e14;
+    --glow1:#17324d33;
+    --glow2:#1a1f3d33;
+    --logo-text:#0a0e14;
+    --logo-shadow:var(--accent-glow);
+    --panel-shadow:0 1px 0 0 #ffffff08 inset, 0 8px 24px -16px #000;
+    --row-danger-bg:#1e1015;
+    --row-warn-bg:#1e1a10;
+    --row-danger-border:#ff5c7250;
+    --row-warn-border:#ffb84d50;
+    --btn-danger-hover-bg:#ff5c7214;
+    --btn-danger-hover-border:#ff5c7250;
+    --banner-ok-border:#2dd88f33;
+    --banner-ok-bg:linear-gradient(135deg,#12211c,#101620);
+    --banner-warn-border:#ffb84d3d;
+    --banner-warn-bg:linear-gradient(135deg,#241c10,#101620);
+    --banner-danger-border:#ff5c723d;
+    --banner-danger-bg:linear-gradient(135deg,#26131a,#101620);
+    --pulse-a:#ff5c7222;
+    --pulse-b:#ff5c7200;
+    --sim-stat-border:#4d8dff40;
+    --sim-stat-bg:linear-gradient(180deg,#151d2b,#101620);
+    --badge-text:#0a0e14;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:
+      radial-gradient(900px 500px at 15% -10%, var(--glow1), transparent 60%),
+      radial-gradient(700px 400px at 100% 0%, var(--glow2), transparent 55%),
+      var(--bg);
+    color:var(--text);
+    font-family:var(--sans);
+    padding:24px 16px 60px;
+    -webkit-font-smoothing:antialiased;
+    min-height:100vh;
+    transition:background-color 0.2s, color 0.2s;
+  }
+  .wrap{max-width:1180px;margin:0 auto;}
+
+  header{margin-bottom:22px;display:flex;align-items:center;justify-content:space-between;gap:12px;}
+  header .htext h1{
+    font-size:19px;margin:0 0 3px;letter-spacing:0.2px;font-weight:700;
+    color:var(--text);
+  }
+  header .htext p{margin:0;color:var(--muted);font-size:12.5px;}
+  .header-actions{display:flex;align-items:center;gap:10px;}
+  .theme-toggle{
+    width:36px;height:36px;border-radius:11px;flex-shrink:0;
+    background:var(--panel);
+    border:1px solid var(--border);
+    display:flex;align-items:center;justify-content:center;
+    cursor:pointer;
+    font-size:16px;
+    color:var(--muted);
+    transition:border-color 0.15s, background 0.15s, color 0.15s;
+  }
+  .theme-toggle:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-glow);}
+  .logo-dot{
+    width:36px;height:36px;border-radius:11px;flex-shrink:0;
+    background:linear-gradient(135deg,var(--accent),var(--green));
+    display:flex;align-items:center;justify-content:center;
+    font-size:16px;font-weight:700;color:var(--logo-text);
+    box-shadow:0 6px 16px -6px var(--logo-shadow);
+  }
+
+  .panel{
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:16px;
+    padding:20px 22px;
+    margin-bottom:16px;
+    box-shadow:var(--panel-shadow);
+  }
+  .panel h2{
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:0.8px;
+    color:var(--muted);
+    margin:0 0 14px;
+    font-weight:600;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+  }
+
+  .field label{
+    display:block;
+    font-size:11.5px;
+    color:var(--muted);
+    margin-bottom:5px;
+    font-weight:500;
+  }
+  .field input, .field select{
+    width:100%;
+    background:var(--panel2);
+    border:1px solid var(--border);
+    color:var(--text);
+    padding:10px 11px;
+    border-radius:8px;
+    font-size:14px;
+    font-family:var(--mono);
+    transition:border-color 0.15s, box-shadow 0.15s;
+  }
+  .field input::placeholder{color:var(--muted2);}
+  .field input:focus, .field select:focus{
+    outline:none;
+    border-color:var(--accent);
+    box-shadow:0 0 0 3px var(--accent-glow);
+  }
+  .row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;}
+  @media (max-width:560px){
+    .row3{grid-template-columns:1fr;}
+  }
+
+  /* Advanced (collapsible) */
+  details.adv{margin-top:14px;}
+  details.adv summary{
+    cursor:pointer;
+    font-size:12.5px;
+    color:var(--accent);
+    list-style:none;
+    display:flex;
+    align-items:center;
+    gap:8px;
+    user-select:none;
+    font-weight:600;
+    background:var(--panel2);
+    border:1px solid var(--border);
+    border-radius:9px;
+    padding:11px 14px;
+    transition:border-color 0.15s, background 0.15s;
+  }
+  details.adv summary:hover{border-color:var(--accent);background:var(--accent-glow);}
+  details.adv summary::-webkit-details-marker{display:none;}
+  details.adv summary::before{
+    content:'▸';
+    font-size:10px;
+    transition:transform 0.15s;
+    flex-shrink:0;
+  }
+  details.adv[open] summary::before{transform:rotate(90deg);}
+  details.adv[open] summary{border-radius:9px 9px 0 0;}
+  .adv-body{
+    margin-top:0;
+    padding:14px;
+    background:var(--panel2);
+    border:1px solid var(--border);
+    border-top:1px solid var(--border-soft);
+    border-radius:0 0 9px 9px;
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+  }
+  @media (max-width:560px){
+    .adv-body{grid-template-columns:1fr;}
+  }
+  .adv-body .field label{font-size:11px;}
+
+  /* Preços Actuais */
+  .prices-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill, minmax(150px, 1fr));
+    gap:10px;
+  }
+  .prices-grid .field label{font-size:11px;font-family:var(--mono);}
+
+  /* Positions table */
+  .pos-table-wrap{
+    overflow-x:auto;
+    margin:0 -4px;
+    padding:0 4px;
+    position:relative;
+  }
+  .pos-table-wrap::after{
+    content:'';
+    position:absolute;
+    top:0;right:0;bottom:6px;
+    width:22px;
+    background:linear-gradient(90deg, transparent, var(--panel) 85%);
+    pointer-events:none;
+  }
+  table.pos-table{
+    width:100%;
+    border-collapse:separate;
+    border-spacing:0 6px;
+    min-width:820px;
+    table-layout:fixed;
+  }
+  table.pos-table th{
+    text-align:left;
+    font-size:10px;
+    text-transform:uppercase;
+    letter-spacing:0.5px;
+    color:var(--muted);
+    font-weight:600;
+    padding:0 8px 6px;
+    white-space:nowrap;
+  }
+  table.pos-table th.num, table.pos-table td.num{text-align:right;}
+  table.pos-table tr.pos-row{
+    background:var(--panel2);
+  }
+  table.pos-table tr.pos-row td{
+    padding:8px;
+    vertical-align:middle;
+    border-top:1px solid var(--border);
+    border-bottom:1px solid var(--border);
+  }
+  table.pos-table tr.pos-row td:first-child{
+    border-left:1px solid var(--border);
+    border-top-left-radius:9px;
+    border-bottom-left-radius:9px;
+  }
+  table.pos-table tr.pos-row td:last-child{
+    border-right:1px solid var(--border);
+    border-top-right-radius:9px;
+    border-bottom-right-radius:9px;
+  }
+  /* Coluna Activo fica fixa ao arrastar horizontalmente em ecrãs estreitos,
+     para nunca perderes de vista a que posição a linha pertence. */
+  table.pos-table th:first-child, table.pos-table td:first-child{
+    position:sticky;
+    left:0;
+    z-index:2;
+    background:var(--panel);
+  }
+  table.pos-table tr.pos-row td:first-child{
+    background:var(--panel2);
+  }
+  table.pos-table tr.pos-row.danger td:first-child{background:var(--row-danger-bg);}
+  table.pos-table tr.pos-row.warn td:first-child{background:var(--row-warn-bg);}
+  table.pos-table tr.pos-row.danger td{border-color:var(--row-danger-border);}
+  table.pos-table tr.pos-row.warn td{border-color:var(--row-warn-border);}
+  table.pos-table select, table.pos-table input{
+    width:100%;
+    background:var(--panel);
+    border:1px solid var(--border);
+    color:var(--text);
+    padding:7px 8px;
+    border-radius:6px;
+    font-size:12.5px;
+    font-family:var(--mono);
+  }
+  table.pos-table select:focus, table.pos-table input:focus{
+    outline:none;
+    border-color:var(--accent);
+    box-shadow:0 0 0 2px var(--accent-glow);
+  }
+  table.pos-table select, table.pos-table input{
+    min-width:0;
+  }
+  table.pos-table td:last-child, table.pos-table th:last-child{
+    width:40px;
+    padding-left:2px;
+    padding-right:8px;
+    position:sticky;
+    right:0;
+    z-index:2;
+  }
+  table.pos-table tbody td:last-child{
+    background:var(--panel2);
+  }
+  table.pos-table tr.pos-row.danger td:last-child{background:var(--row-danger-bg);}
+  table.pos-table tr.pos-row.warn td:last-child{background:var(--row-warn-bg);}
+  table.pos-table thead th:last-child{
+    background:var(--panel);
+  }
+  .liq-cell{white-space:nowrap;font-family:var(--mono);font-size:13px;font-weight:600;}
+  .liq-cell.danger{color:var(--red);}
+  .liq-cell.warn{color:var(--amber);}
+  .liq-cell.ok{color:var(--green);}
+  .liq-cell.na{color:var(--muted2);font-weight:400;}
+  .liq-pct-cell{font-family:var(--mono);font-size:11.5px;}
+  .liq-pct-cell.danger{color:var(--red);font-weight:600;}
+  .liq-pct-cell.warn{color:var(--amber);font-weight:600;}
+  .liq-pct-cell.ok{color:var(--muted);}
+  .liq-pct-cell.na{color:var(--muted2);}
+  .btn-remove{
+    background:var(--panel);
+    border:1px solid var(--border);
+    color:var(--muted);
+    cursor:pointer;
+    font-size:16px;
+    line-height:1;
+    width:28px;
+    height:28px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:0;
+    border-radius:6px;
+    transition:color 0.15s, background 0.15s, border-color 0.15s;
+  }
+  .btn-remove:hover{color:var(--red);background:var(--btn-danger-hover-bg);border-color:var(--btn-danger-hover-border);}
+
+  .btn-add{
+    background:var(--panel2);
+    border:1px dashed var(--border);
+    color:var(--accent);
+    padding:11px 14px;
+    border-radius:9px;
+    cursor:pointer;
+    font-size:13px;
+    font-weight:500;
+    width:100%;
+    transition:border-color 0.15s, background 0.15s;
+  }
+  .btn-add:hover{border-color:var(--accent);background:var(--accent-glow);}
+
+  /* Risk banner */
+  .risk-banner{
+    display:flex;
+    align-items:center;
+    gap:14px;
+    padding:16px 20px;
+    border-radius:16px;
+    margin-bottom:16px;
+    border:1px solid var(--border);
+    background:var(--panel);
+    box-shadow:var(--panel-shadow);
+  }
+  .risk-banner.ok{border-color:var(--banner-ok-border);background:var(--banner-ok-bg);}
+  .risk-banner.warn{border-color:var(--banner-warn-border);background:var(--banner-warn-bg);}
+  .risk-banner.danger{border-color:var(--banner-danger-border);background:var(--banner-danger-bg);animation:pulse-danger 2s ease-in-out infinite;}
+  @keyframes pulse-danger{
+    0%,100%{box-shadow:0 0 0 0 var(--pulse-a);}
+    50%{box-shadow:0 0 0 6px var(--pulse-b);}
+  }
+  .risk-ring{
+    width:52px;height:52px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    flex-shrink:0;
+    font-size:10px;font-weight:700;font-family:var(--mono);
+    border:3px solid var(--border);
+    position:relative;
+  }
+  .risk-ring.ok{border-color:var(--green);color:var(--green);}
+  .risk-ring.warn{border-color:var(--amber);color:var(--amber);}
+  .risk-ring.danger{border-color:var(--red);color:var(--red);}
+  .risk-text{flex:1;min-width:0;}
+  .risk-text .rt-title{font-size:13.5px;font-weight:600;margin-bottom:2px;}
+  .risk-text .rt-sub{font-size:12px;color:var(--muted);}
+
+  /* Summary bar */
+  .summary{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+    margin-bottom:14px;
+  }
+  .stat{
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:12px;
+    padding:14px 16px;
+  }
+  .stat .label{font-size:10.5px;text-transform:uppercase;color:var(--muted);letter-spacing:0.6px;margin-bottom:6px;font-weight:600;}
+  .stat .value{font-size:21px;font-family:var(--mono);font-weight:650;letter-spacing:-0.3px;}
+  .value.ok{color:var(--green);}
+  .value.warn{color:var(--amber);}
+  .value.danger{color:var(--red);}
+
+  /* Results */
+  .results h2{margin-bottom:12px;}
+  .result-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:14px 16px;
+    background:var(--panel2);
+    border:1px solid var(--border);
+    border-radius:11px;
+    margin-bottom:9px;
+    gap:14px;
+    position:relative;
+    overflow:hidden;
+  }
+  .result-row::before{
+    content:'';
+    position:absolute;
+    left:0;top:0;bottom:0;width:3px;
+    background:var(--border);
+  }
+  .result-row.ok::before{background:var(--green);}
+  .result-row.warn::before{background:var(--amber);}
+  .result-row.danger::before{background:var(--red);}
+  .result-row .rleft{display:flex;flex-direction:column;gap:3px;min-width:0;}
+  .result-row .rsym{font-family:var(--mono);font-weight:700;font-size:14.5px;letter-spacing:0.2px;}
+  .result-row .rtype{font-size:11px;color:var(--muted);}
+  .result-row .rtype.buy{color:var(--green);}
+  .result-row .rtype.sell{color:var(--red);}
+  .result-row .rright{text-align:right;flex-shrink:0;}
+  .result-row .rmsg{font-size:12.5px;color:var(--text);line-height:1.5;}
+  .result-row .rmsg b{font-family:var(--mono);font-size:14px;}
+  .result-row .rdist{font-size:11px;color:var(--muted);margin-top:2px;font-family:var(--mono);}
+  .result-row.danger .rdist{color:var(--red);font-weight:600;}
+  .result-row.warn .rdist{color:var(--amber);font-weight:600;}
+  .result-row.na{opacity:0.55;}
+  .badge-closest{
+    display:inline-block;
+    font-size:9.5px;
+    font-weight:700;
+    text-transform:uppercase;
+    letter-spacing:0.4px;
+    background:var(--muted);
+    color:var(--badge-text);
+    padding:2px 7px;
+    border-radius:5px;
+    margin-left:8px;
+    vertical-align:middle;
+  }
+  .badge-closest.danger{background:var(--red);}
+  .badge-closest.warn{background:var(--amber);}
+  .badge-closest.ok{background:var(--green);}
+
+  .empty-msg{color:var(--muted);font-size:13px;text-align:center;padding:20px;}
+
+  /* Simulator */
+  .sim-input-row{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin-bottom:14px;
+  }
+  .sim-input-row .field{flex:1;}
+  .sim-input-row .field label{display:flex;align-items:center;gap:6px;}
+  .sim-clear{
+    background:none;
+    border:1px solid var(--border);
+    color:var(--muted);
+    padding:9px 12px;
+    border-radius:8px;
+    cursor:pointer;
+    font-size:12px;
+    white-space:nowrap;
+    margin-top:20px;
+    transition:color 0.15s, border-color 0.15s;
+  }
+  .sim-clear:hover{color:var(--text);border-color:var(--muted);}
+  .sim-quick{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;}
+  .sim-quick button{
+    background:var(--panel2);
+    border:1px solid var(--border);
+    color:var(--muted);
+    padding:5px 11px;
+    border-radius:20px;
+    font-size:11.5px;
+    font-family:var(--mono);
+    cursor:pointer;
+    transition:border-color 0.15s, color 0.15s;
+  }
+  .sim-quick button:hover, .sim-quick button.active{border-color:var(--accent);color:var(--accent);}
+  .sim-summary{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+    margin-bottom:14px;
+  }
+  .sim-summary .stat{border-color:var(--sim-stat-border);background:var(--sim-stat-bg);}
+  .sim-badge{
+    display:inline-block;
+    font-size:9px;
+    font-weight:700;
+    text-transform:uppercase;
+    letter-spacing:0.5px;
+    background:var(--accent);
+    color:var(--on-accent);
+    padding:2px 6px;
+    border-radius:4px;
+    margin-left:6px;
+    vertical-align:middle;
+  }
+  .sim-row .rmsg b{color:var(--accent);}
+  .sim-delta{font-size:11px;color:var(--accent);font-family:var(--mono);margin-top:2px;}
+
+  footer{margin-top:22px;color:var(--muted2);font-size:11px;text-align:center;}
+  .btn-clear-all{
+    display:block;
+    margin:10px auto 0;
+    background:none;
+    border:1px solid var(--border);
+    color:var(--muted);
+    padding:6px 14px;
+    border-radius:7px;
+    cursor:pointer;
+    font-size:11px;
+    transition:color 0.15s, border-color 0.15s, background 0.15s;
+  }
+  .btn-clear-all:hover{color:var(--red);border-color:var(--btn-danger-hover-border);background:var(--btn-danger-hover-bg);}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="htext">
+      <h1>FXBiti Stop Out</h1>
+      <p>A que pre&ccedil;o cada posi&ccedil;&atilde;o entra em liquida&ccedil;&atilde;o</p>
+    </div>
+    <div class="header-actions">
+      <button type="button" class="theme-toggle" id="themeToggle" title="Mudar para modo escuro/claro">&#9788;</button>
+      <div class="logo-dot">$</div>
+    </div>
+  </header>
+
+  <div class="panel">
+    <h2>Conta</h2>
+    <div class="row3">
+      <div class="field">
+        <label for="balance">Balance ($)</label>
+        <input type="number" id="balance" step="0.01" placeholder="554.99">
+      </div>
+      <div class="field">
+        <label for="credit">Credit ($)</label>
+        <input type="number" id="credit" step="0.01" placeholder="30.00">
+      </div>
+      <div class="field">
+        <label for="stopOutLevel">Stop Out (%)</label>
+        <input type="number" id="stopOutLevel" step="0.1" placeholder="20">
+      </div>
+    </div>
+    <p style="font-size:11px;color:var(--muted);margin:8px 0 0;">O Stop Out da FXBiti &eacute; 20% (confirmado pelo suporte) &mdash; j&aacute; vem pr&eacute;-preenchido, s&oacute; precisas de mudar se a tua conta for diferente.</p>
+
+    <details class="adv" id="advDetails">
+      <summary>&#9881;&#65039; Definições Avançadas <span style="font-weight:400;color:var(--muted);">— clica para abrir (alavancagem, contrato, margem de outras posições)</span></summary>
+      <div class="adv-body">
+        <div class="field">
+          <label for="otherMargin">Margem usada (outras posi&ccedil;&otilde;es, $)</label>
+          <input type="number" id="otherMargin" step="0.01" placeholder="0.00">
+        </div>
+        <div></div>
+        <div class="field">
+          <label for="contractFx">Contrato Forex (unidades/lote)</label>
+          <input type="number" id="contractFx" step="1" placeholder="100000">
+        </div>
+        <div class="field">
+          <label for="leverageFx">Alavancagem Forex (1:X)</label>
+          <input type="number" id="leverageFx" step="1" placeholder="500">
+        </div>
+        <div class="field">
+          <label for="contractGold">Contrato Metais (on&ccedil;as/lote)</label>
+          <input type="number" id="contractGold" step="1" placeholder="100">
+        </div>
+        <div class="field">
+          <label for="leverageGold">Alavancagem Metais (1:X)</label>
+          <input type="number" id="leverageGold" step="1" placeholder="100">
+        </div>
+        <div class="field">
+          <label for="contractIndex">Contrato &Iacute;ndices (unidades/lote)</label>
+          <input type="number" id="contractIndex" step="1" placeholder="1">
+        </div>
+        <div class="field">
+          <label for="leverageIndex">Alavancagem &Iacute;ndices (1:X)</label>
+          <input type="number" id="leverageIndex" step="1" placeholder="100">
+        </div>
+        <div class="field">
+          <label for="contractCrypto">Contrato Cripto (unidades/lote)</label>
+          <input type="number" id="contractCrypto" step="1" placeholder="1">
+        </div>
+        <div class="field">
+          <label for="leverageCrypto">Alavancagem Cripto (1:X)</label>
+          <input type="number" id="leverageCrypto" step="1" placeholder="10">
+        </div>
+      </div>
+      <p style="font-size:11px;color:var(--muted);margin:12px 0 0;">&Iacute;ndices e Cripto usam valores t&iacute;picos de mercado, ainda n&atilde;o confirmados com a FXBiti. Ajusta aqui se abrires uma posi&ccedil;&atilde;o real e os n&uacute;meros n&atilde;o baterem certo.</p>
+    </details>
+  </div>
+
+  <div class="panel">
+    <h2>Posi&ccedil;&otilde;es Abertas</h2>
+    <div class="pos-table-wrap">
+      <table class="pos-table">
+        <colgroup>
+          <col style="width:18%">
+          <col style="width:13%">
+          <col style="width:11%">
+          <col style="width:14%">
+          <col style="width:15%">
+          <col style="width:11%">
+          <col style="width:40px">
+        </colgroup>
+        <thead>
+          <tr>
+            <th>Activo</th>
+            <th>Tipo</th>
+            <th class="num">Volume</th>
+            <th class="num">Pre&ccedil;o</th>
+            <th class="num">Liquida&ccedil;&atilde;o Valor</th>
+            <th class="num">Liquida&ccedil;&atilde;o %</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="positionsList"></tbody>
+      </table>
+    </div>
+    <button class="btn-add" id="btnAdd">+ Adicionar posi&ccedil;&atilde;o</button>
+  </div>
+
+  <div class="panel" id="pricesPanel" style="display:none;">
+    <h2>Pre&ccedil;os Actuais</h2>
+    <p style="font-size:11.5px;color:var(--muted);margin:0 0 12px;">Preenche o pre&ccedil;o de cada activo para a Equity e o N&iacute;vel de Margem ficarem correctos.</p>
+    <div class="prices-grid" id="pricesGrid"></div>
+  </div>
+
+  <div class="panel">
+    <h2>Simular Dep&oacute;sito</h2>
+    <p style="font-size:11.5px;color:var(--muted);margin:0 0 12px;">V&ecirc; quanto sobe o teu N&iacute;vel de Margem e os pre&ccedil;os de liquida&ccedil;&atilde;o se depositares mais dinheiro &mdash; sem alterar os dados reais guardados.</p>
+    <div class="sim-input-row">
+      <div class="field">
+        <label for="simDeposit">Adicionar ao balance ($)</label>
+        <input type="number" id="simDeposit" step="10" placeholder="0">
+      </div>
+      <button class="sim-clear" id="simClear">limpar</button>
+    </div>
+    <div class="sim-quick" id="simQuick"></div>
+  </div>
+
+  <div id="riskBanner"></div>
+
+  <div class="summary">
+    <div class="stat">
+      <div class="label">Equity</div>
+      <div class="value" id="statEquity">&mdash;</div>
+    </div>
+    <div class="stat">
+      <div class="label">N&iacute;vel de Margem</div>
+      <div class="value" id="statLevel">&mdash;</div>
+    </div>
+  </div>
+
+  <div id="simSection"></div>
+
+  <footer>
+    guardado automaticamente neste dispositivo
+    <button id="btnClearAll" class="btn-clear-all">Limpar tudo</button>
+  </footer>
+</div>
+
+<script>
+const STORAGE_KEY = 'fxbiti_calculator_state_v3';
+// Tema (claro/escuro) guardado à parte dos dados da conta — é uma preferência
+// de visualização, não um dado financeiro, por isso "Limpar tudo" não o apaga.
+const THEME_KEY = 'fxbiti_calculator_theme';
+
+function getTheme(){
+  try{
+    return localStorage.getItem(THEME_KEY) || 'light';
+  }catch(e){
+    return 'light';
+  }
+}
+
+function applyTheme(theme){
+  document.documentElement.setAttribute('data-theme', theme === 'dark' ? 'dark' : 'light');
+  const btn = document.getElementById('themeToggle');
+  if(btn){
+    btn.innerHTML = theme === 'dark' ? '&#9789;' : '&#9788;';
+    btn.title = theme === 'dark' ? 'Mudar para modo claro' : 'Mudar para modo escuro';
+  }
+}
+
+function setTheme(theme){
+  try{ localStorage.setItem(THEME_KEY, theme); }catch(e){}
+  applyTheme(theme);
+}
+
+// Aplicado já aqui (antes do resto da app carregar) para não haver um "flash"
+// do tema claro antes de trocar para escuro quando essa é a preferência guardada.
+applyTheme(getTheme());
+
+const DEFAULTS = {
+  contractFx: 100000,
+  leverageFx: 500,
+  contractGold: 100,
+  leverageGold: 100,
+  // Índices e Cripto: ainda não confirmados com print real da FXBiti,
+  // valores típicos de mercado (CFD) por defeito — ajustar em Avançado
+  // assim que houver uma posição real para validar.
+  contractIndex: 1,
+  leverageIndex: 100,
+  contractCrypto: 1,
+  leverageCrypto: 10
+};
+
+const INSTRUMENT_TYPES = {
+  gold: { label: 'Metais', contractField: 'contractGold', leverageField: 'leverageGold' },
+  forex: { label: 'Forex', contractField: 'contractFx', leverageField: 'leverageFx' },
+  index: { label: 'Índices', contractField: 'contractIndex', leverageField: 'leverageIndex' },
+  crypto: { label: 'Cripto', contractField: 'contractCrypto', leverageField: 'leverageCrypto' }
+};
+
+// Símbolos da conta FXBiti do utilizador, agrupados por categoria tal como
+// aparecem na plataforma ("Spot Metals" etc.), para o dropdown de Símbolo.
+// Ao escolher um símbolo, o campo Instrumento é preenchido automaticamente.
+const SYMBOL_GROUPS = [
+  { label: 'Metais', instrument: 'gold', symbols: ['XAUUSD', 'XAUEUR', 'XAGUSD', 'CUCUSD'] },
+  { label: 'Forex', instrument: 'forex', symbols: ['EURUSD', 'GBPUSD', 'USDJPY', 'USDCHF', 'AUDUSD', 'GBPJPY'] },
+  { label: 'Índices', instrument: 'index', symbols: ['SPXUSD', 'NDXUSD'] },
+  { label: 'Cripto', instrument: 'crypto', symbols: ['BTCUSD!'] }
+];
+const SYMBOL_TO_INSTRUMENT = {};
+SYMBOL_GROUPS.forEach(g => g.symbols.forEach(s => SYMBOL_TO_INSTRUMENT[s] = g.instrument));
+
+function defaultState(){
+  return {
+    balance: '',
+    credit: '',
+    otherMargin: '',
+    stopOutLevel: 20,
+    leverageFx: DEFAULTS.leverageFx,
+    leverageGold: DEFAULTS.leverageGold,
+    contractGold: DEFAULTS.contractGold,
+    contractFx: DEFAULTS.contractFx,
+    leverageIndex: DEFAULTS.leverageIndex,
+    contractIndex: DEFAULTS.contractIndex,
+    leverageCrypto: DEFAULTS.leverageCrypto,
+    contractCrypto: DEFAULTS.contractCrypto,
+    advancedOpen: false,
+    simDeposit: '',
+    positions: [],
+    currentPrices: {}
+  };
+}
+
+let state = defaultState();
+
+const SIM_QUICK_VALUES = [100, 250, 500, 1000];
+
+function defaultPosition(){
+  return {
+    id: Date.now() + Math.random().toString(36).slice(2,8),
+    symbol: 'XAUUSD',
+    side: 'sell',
+    instrument: 'gold',
+    volume: '',
+    entryPrice: ''
+  };
+}
+
+function loadState(){
+  try{
+    let raw = localStorage.getItem(STORAGE_KEY);
+    if(!raw){
+      const oldV2 = localStorage.getItem('fxbiti_calculator_state_v2');
+      const oldV1 = localStorage.getItem('fxbiti_calculator_state_v1');
+      raw = oldV2 || oldV1;
+    }
+    if(raw){
+      const parsed = JSON.parse(raw);
+      state = Object.assign(state, parsed);
+      if(parsed.leverage && !parsed.leverageFx){
+        state.leverageFx = parsed.leverage;
+        state.leverageGold = parsed.leverage;
+      }
+      if(!Array.isArray(state.positions) || state.positions.length === 0){
+        state.positions = [defaultPosition()];
+      }
+      // Stop Out (%) é um valor fixo confirmado pela corretora (20%) — se a conta
+      // gravada não tem nenhum valor definido, preenche-o em vez de deixar vazio,
+      // para as colunas de Liquidação nunca ficarem em branco por engano.
+      if(!(num(state.stopOutLevel) > 0)){
+        state.stopOutLevel = 20;
+      }
+      if(!state.currentPrices || typeof state.currentPrices !== 'object'){
+        state.currentPrices = {};
+      }
+    } else {
+      state.positions = [defaultPosition()];
+    }
+  }catch(e){
+    state.positions = [defaultPosition()];
+  }
+}
+
+function saveState(){
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+function num(v){
+  const n = parseFloat(v);
+  return isNaN(n) ? 0 : n;
+}
+
+function fmtMoney(n){
+  if(!isFinite(n)) return '—';
+  const sign = n < 0 ? '-' : '';
+  return sign + '$' + Math.abs(n).toLocaleString('pt-PT', {minimumFractionDigits:2, maximumFractionDigits:2});
+}
+
+function fmtPrice(n, instrument){
+  if(!isFinite(n)) return '—';
+  const decimals = (instrument === 'gold' || instrument === 'index' || instrument === 'crypto') ? 2 : 5;
+  return n.toLocaleString('pt-PT', {minimumFractionDigits:decimals, maximumFractionDigits:decimals});
+}
+
+function fmtPct(n, decimals){
+  if(!isFinite(n)) return '—';
+  return n.toLocaleString('pt-PT', {minimumFractionDigits:decimals||2, maximumFractionDigits:decimals||2}) + '%';
+}
+
+// ---- Core calc ----
+// Margem calculada ao preço de ENTRADA de cada posição e fixa a partir daí
+// (confirmado com dados reais da conta FXBiti do utilizador). Alavancagem
+// separada por tipo de instrumento (forex vs metais).
+function calcPL(pos, price){
+  const contractSize = num(state[INSTRUMENT_TYPES[pos.instrument].contractField]);
+  const vol = num(pos.volume);
+  const entry = num(pos.entryPrice);
+  if(pos.side === 'buy'){
+    return (price - entry) * vol * contractSize;
+  } else {
+    return (entry - price) * vol * contractSize;
+  }
+}
+
+function calcMargin(pos){
+  const contractSize = num(state[INSTRUMENT_TYPES[pos.instrument].contractField]);
+  const vol = num(pos.volume);
+  const entry = num(pos.entryPrice);
+  const leverage = num(state[INSTRUMENT_TYPES[pos.instrument].leverageField]) || 1;
+  return (vol * contractSize * entry) / leverage;
+}
+
+function getCurrentPrice(pos){
+  const fromPanel = num(state.currentPrices && state.currentPrices[pos.symbol]);
+  if(fromPanel > 0) return fromPanel;
+  const cp = num(pos.currentPrice);
+  return cp > 0 ? cp : num(pos.entryPrice);
+}
+
+// Lista dos símbolos únicos que têm pelo menos uma posição aberta com dados válidos —
+// usada para gerar o painel "Preços Actuais" (um campo por símbolo, não por posição).
+function openSymbols(){
+  const set = new Set();
+  state.positions.forEach(p => {
+    if(p.symbol && p.volume && p.entryPrice) set.add(p.symbol);
+  });
+  return Array.from(set);
+}
+
+function computeTotals(extraDeposit){
+  const balance = num(state.balance) + num(extraDeposit);
+  const credit = num(state.credit);
+  const otherMargin = num(state.otherMargin);
+
+  let totalPL = 0;
+  let totalMarginPositions = 0;
+
+  state.positions.forEach(pos => {
+    if(!pos.volume || !pos.entryPrice) return;
+    const price = getCurrentPrice(pos);
+    totalPL += calcPL(pos, price);
+    totalMarginPositions += calcMargin(pos);
+  });
+
+  const equity = balance + credit + totalPL;
+  const totalMargin = totalMarginPositions + otherMargin;
+  const marginLevel = totalMargin > 0 ? (equity / totalMargin) * 100 : Infinity;
+
+  return { balance, credit, otherMargin, totalPL, totalMarginPositions, equity, totalMargin, marginLevel };
+}
+
+function findStopOutPrice(targetPos, extraDeposit){
+  const balance = num(state.balance) + num(extraDeposit);
+  const credit = num(state.credit);
+  const otherMargin = num(state.otherMargin);
+  const stopOutLevel = num(state.stopOutLevel);
+
+  if(stopOutLevel <= 0) return null;
+
+  let otherPL = 0;
+  let totalMargin = otherMargin;
+
+  state.positions.forEach(pos => {
+    if(!pos.volume || !pos.entryPrice) return;
+    totalMargin += calcMargin(pos);
+    if(pos.id === targetPos.id) return;
+    const price = getCurrentPrice(pos);
+    otherPL += calcPL(pos, price);
+  });
+
+  const vol = num(targetPos.volume);
+  const entry = num(targetPos.entryPrice);
+  const contractSize = num(state[INSTRUMENT_TYPES[targetPos.instrument].contractField]);
+  if(vol <= 0 || entry <= 0 || contractSize <= 0) return null;
+  if(totalMargin <= 0) return null;
+
+  let a, b;
+  if(targetPos.side === 'buy'){
+    a = vol * contractSize;
+    b = -vol * contractSize * entry;
+  } else {
+    a = -vol * contractSize;
+    b = vol * contractSize * entry;
+  }
+
+  const SO = stopOutLevel / 100;
+  const targetEquity = SO * totalMargin;
+  const fixedEquity = balance + credit + otherPL + b;
+
+  if(Math.abs(a) < 1e-12) return { price: null };
+
+  const price = (targetEquity - fixedEquity) / a;
+
+  if(price <= 0 || !isFinite(price)) return { price: null };
+
+  return { price };
+}
+
+// ---- Rendering ----
+function renderAccountFields(){
+  document.getElementById('balance').value = state.balance;
+  document.getElementById('credit').value = state.credit;
+  document.getElementById('otherMargin').value = state.otherMargin;
+  document.getElementById('stopOutLevel').value = state.stopOutLevel;
+  document.getElementById('leverageFx').value = state.leverageFx;
+  document.getElementById('leverageGold').value = state.leverageGold;
+  document.getElementById('contractGold').value = state.contractGold;
+  document.getElementById('contractFx').value = state.contractFx;
+  document.getElementById('leverageIndex').value = state.leverageIndex;
+  document.getElementById('contractIndex').value = state.contractIndex;
+  document.getElementById('leverageCrypto').value = state.leverageCrypto;
+  document.getElementById('contractCrypto').value = state.contractCrypto;
+  document.getElementById('advDetails').open = !!state.advancedOpen;
+}
+
+// Painel "Preços Actuais": um campo por símbolo único aberto (não por posição),
+// para não repetir o mesmo preço várias vezes quando há mais que uma posição
+// no mesmo activo (ex: 2x XAUUSD). Só aparece quando há pelo menos um símbolo
+// com posição válida.
+function renderPricesPanel(){
+  const panel = document.getElementById('pricesPanel');
+  const grid = document.getElementById('pricesGrid');
+  const symbols = openSymbols();
+
+  if(symbols.length === 0){
+    panel.style.display = 'none';
+    grid.innerHTML = '';
+    return;
+  }
+  panel.style.display = '';
+
+  const active = document.activeElement;
+  const activeSymbol = active && active.matches('[data-price-symbol]') ? active.getAttribute('data-price-symbol') : null;
+  const caret = active && activeSymbol ? active.selectionStart : null;
+
+  grid.innerHTML = symbols.map(sym => `
+    <div class="field">
+      <label for="price_${sym}">${sym}</label>
+      <input type="number" step="0.00001" id="price_${sym}" data-price-symbol="${sym}"
+             value="${state.currentPrices[sym] || ''}" placeholder="pre&ccedil;o actual">
+    </div>
+  `).join('');
+
+  grid.querySelectorAll('[data-price-symbol]').forEach(el => {
+    el.addEventListener('input', onPriceFieldChange);
+  });
+
+  if(activeSymbol){
+    const el = grid.querySelector(`[data-price-symbol="${activeSymbol}"]`);
+    if(el){
+      el.focus();
+      if(caret !== null) el.setSelectionRange(caret, caret);
+    }
+  }
+}
+
+function onPriceFieldChange(e){
+  const sym = e.target.getAttribute('data-price-symbol');
+  state.currentPrices[sym] = e.target.value;
+  saveState();
+  updatePositionRowCalculatedCellsBySymbol(sym);
+  renderResults();
+}
+
+function symbolOptionsHtml(selected){
+  return SYMBOL_GROUPS.map(g => {
+    const opts = g.symbols.map(s => `<option value="${s}" ${s===selected?'selected':''}>${s}</option>`).join('');
+    return `<optgroup label="${g.label}">${opts}</optgroup>`;
+  }).join('');
+}
+
+function renderPositions(){
+  const list = document.getElementById('positionsList');
+  list.innerHTML = '';
+
+  state.positions.forEach(pos => {
+    const hasData = pos.symbol && pos.volume && pos.entryPrice;
+    let liqValueHtml = '<span class="liq-cell na">&mdash;</span>';
+    let liqPctHtml = '<span class="liq-pct-cell na">&mdash;</span>';
+    let rowClass = '';
+
+    if(hasData){
+      const result = findStopOutPrice(pos);
+      const currentPrice = getCurrentPrice(pos);
+      if(result && result.price !== null){
+        const distPct = Math.abs((result.price - currentPrice) / currentPrice * 100);
+        rowClass = riskClass(distPct);
+        liqValueHtml = `<span class="liq-cell ${rowClass}">${fmtPrice(result.price, pos.instrument)}</span>`;
+        liqPctHtml = `<span class="liq-pct-cell ${rowClass}">${fmtPct(distPct,2)}</span>`;
+      } else {
+        liqValueHtml = '<span class="liq-cell na" title="Preenche o Stop Out (%) na Conta">&mdash;</span>';
+      }
+    }
+
+    const tr = document.createElement('tr');
+    tr.className = 'pos-row ' + rowClass;
+    tr.innerHTML = `
+      <td>
+        <select data-field="symbol" data-id="${pos.id}">
+          ${symbolOptionsHtml(pos.symbol)}
+        </select>
+      </td>
+      <td>
+        <select data-field="side" data-id="${pos.id}">
+          <option value="buy" ${pos.side==='buy'?'selected':''}>Compra</option>
+          <option value="sell" ${pos.side==='sell'?'selected':''}>Venda</option>
+        </select>
+      </td>
+      <td class="num"><input class="vol-input" type="number" step="0.01" data-field="volume" data-id="${pos.id}" value="${pos.volume}" placeholder="0.01"></td>
+      <td class="num"><input class="price-input" type="number" step="0.00001" data-field="entryPrice" data-id="${pos.id}" value="${pos.entryPrice}" placeholder="0.00"></td>
+      <td class="num">${liqValueHtml}</td>
+      <td class="num">${liqPctHtml}</td>
+      <td><button class="btn-remove" data-remove="${pos.id}" title="Remover">&times;</button></td>
+    `;
+    list.appendChild(tr);
+  });
+
+  list.querySelectorAll('input, select').forEach(el => {
+    el.addEventListener('input', onPositionFieldChange);
+    el.addEventListener('change', onPositionFieldChange);
+  });
+  list.querySelectorAll('[data-remove]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.positions = state.positions.filter(p => p.id !== btn.getAttribute('data-remove'));
+      if(state.positions.length === 0) state.positions.push(defaultPosition());
+      saveState();
+      renderPositions();
+      renderPricesPanel();
+      renderResults();
+    });
+  });
+}
+
+function onPositionFieldChange(e){
+  const id = e.target.getAttribute('data-id');
+  const field = e.target.getAttribute('data-field');
+  const pos = state.positions.find(p => p.id === id);
+  if(!pos) return;
+  pos[field] = e.target.value;
+
+  // ao escolher um símbolo conhecido, preenche automaticamente o instrumento certo
+  if(field === 'symbol' && SYMBOL_TO_INSTRUMENT[e.target.value]){
+    pos.instrument = SYMBOL_TO_INSTRUMENT[e.target.value];
+  }
+
+  saveState();
+
+  // Selects (símbolo/tipo) podem repintar a linha toda sem perder estado —
+  // não têm cursor a preservar. Inputs de texto (volume/preço) só atualizam
+  // as células calculadas da própria linha, para não perder o foco/cursor
+  // enquanto o utilizador ainda está a escrever.
+  if(e.target.tagName === 'SELECT'){
+    renderPositions();
+  } else {
+    updatePositionRowCalculatedCells(pos);
+  }
+  // O símbolo, o volume ou o preço de entrada podem alterar quais os símbolos
+  // com posição "válida" — mantém o painel de Preços Actuais sincronizado.
+  renderPricesPanel();
+  renderResults();
+}
+
+function updatePositionRowCalculatedCells(pos){
+  const row = document.querySelector(`tr.pos-row [data-id="${pos.id}"]`)?.closest('tr');
+  if(!row) return;
+
+  const hasData = pos.symbol && pos.volume && pos.entryPrice;
+  let liqValueHtml = '<span class="liq-cell na">&mdash;</span>';
+  let liqPctHtml = '<span class="liq-pct-cell na">&mdash;</span>';
+  let rowClass = '';
+
+  if(hasData){
+    const result = findStopOutPrice(pos);
+    const currentPrice = getCurrentPrice(pos);
+    if(result && result.price !== null){
+      const distPct = Math.abs((result.price - currentPrice) / currentPrice * 100);
+      rowClass = riskClass(distPct);
+      liqValueHtml = `<span class="liq-cell ${rowClass}">${fmtPrice(result.price, pos.instrument)}</span>`;
+      liqPctHtml = `<span class="liq-pct-cell ${rowClass}">${fmtPct(distPct,2)}</span>`;
+    } else {
+      liqValueHtml = '<span class="liq-cell na" title="Preenche o Stop Out (%) na Conta">&mdash;</span>';
+    }
+  }
+
+  row.className = 'pos-row ' + rowClass;
+  const cells = row.querySelectorAll('td.num');
+  // cells[0] = volume input, cells[1] = preço input, cells[2] = liquidação valor, cells[3] = liquidação %
+  cells[2].innerHTML = liqValueHtml;
+  cells[3].innerHTML = liqPctHtml;
+}
+
+// Quando o preço de um símbolo muda no painel "Preços Actuais", pode haver
+// várias posições abertas nesse mesmo símbolo (ex: 2x XAUUSD) — actualiza
+// todas as linhas correspondentes na tabela sem re-renderizar tudo.
+function updatePositionRowCalculatedCellsBySymbol(symbol){
+  state.positions
+    .filter(p => p.symbol === symbol)
+    .forEach(p => updatePositionRowCalculatedCells(p));
+}
+
+function riskClass(distPct){
+  if(distPct === null) return '';
+  if(distPct < 5) return 'danger';
+  if(distPct < 15) return 'warn';
+  return 'ok';
+}
+
+function renderRiskBanner(totals, closestDist){
+  const banner = document.getElementById('riskBanner');
+  const so = num(state.stopOutLevel);
+
+  if(!isFinite(totals.marginLevel) || so <= 0){
+    banner.innerHTML = '';
+    return;
+  }
+
+  let cls, title, sub;
+  if(totals.marginLevel <= so){
+    cls = 'danger';
+    title = 'Em stop out';
+    sub = 'O nível de margem já atingiu o limite da corretora.';
+  } else if(closestDist !== null && closestDist < 5){
+    cls = 'danger';
+    title = 'Risco elevado';
+    sub = `A posição mais próxima precisa de só ${fmtPct(closestDist,1)} de movimento para entrar em stop out.`;
+  } else if(closestDist !== null && closestDist < 15){
+    cls = 'warn';
+    title = 'Atenção';
+    sub = `A posição mais próxima precisa de ${fmtPct(closestDist,1)} de movimento para entrar em stop out.`;
+  } else {
+    cls = 'ok';
+    title = 'Margem confortável';
+    sub = closestDist !== null ? `A posição mais próxima ainda precisa de ${fmtPct(closestDist,1)} de movimento.` : 'Sem posições válidas para avaliar.';
+  }
+
+  const ringIcon = cls === 'danger' ? '!' : cls === 'warn' ? '~' : 'OK';
+
+  banner.innerHTML = `
+    <div class="risk-banner ${cls}">
+      <div class="risk-ring ${cls}">${ringIcon}</div>
+      <div class="risk-text">
+        <div class="rt-title">${title}</div>
+        <div class="rt-sub">${sub}</div>
+      </div>
+    </div>
+  `;
+}
+
+function renderResults(){
+  const totals = computeTotals();
+
+  document.getElementById('statEquity').textContent = fmtMoney(totals.equity);
+
+  const validPositions = state.positions.filter(p => p.symbol && p.volume && p.entryPrice);
+  const levelEl = document.getElementById('statLevel');
+  const so = num(state.stopOutLevel);
+
+  if(validPositions.length === 0){
+    renderRiskBanner(totals, null);
+    if(!isFinite(totals.marginLevel)){
+      levelEl.textContent = '—';
+      levelEl.className = 'value';
+    } else {
+      levelEl.textContent = fmtPct(totals.marginLevel);
+      levelEl.className = 'value ' + (so > 0 && totals.marginLevel <= so ? 'danger' : 'ok');
+    }
+    renderSimulation(validPositions);
+    return;
+  }
+
+  // distância de cada posição ao seu preço de stop out, para saber qual é a
+  // mais próxima do perigo (usado pelo banner e pelo Nível de Margem)
+  const dists = validPositions.map(pos => {
+    const result = findStopOutPrice(pos);
+    if(!result || result.price === null) return null;
+    const currentPrice = getCurrentPrice(pos);
+    return Math.abs((result.price - currentPrice) / currentPrice * 100);
+  }).filter(d => d !== null);
+  const minDist = dists.length ? Math.min(...dists) : null;
+
+  // "Nível de Margem" usa o mesmo critério de risco (distância de preço da
+  // posição mais próxima) que o banner e a tabela de posições, para não
+  // mostrarem classificações contraditórias.
+  if(!isFinite(totals.marginLevel)){
+    levelEl.textContent = '—';
+    levelEl.className = 'value';
+  } else {
+    levelEl.textContent = fmtPct(totals.marginLevel);
+    if(so > 0 && totals.marginLevel <= so){
+      levelEl.className = 'value danger';
+    } else if(minDist !== null){
+      levelEl.className = 'value ' + riskClass(minDist);
+    } else {
+      levelEl.className = 'value ok';
+    }
+  }
+
+  renderRiskBanner(totals, minDist);
+  renderSimulation(validPositions);
+}
+
+function renderSimulation(validPositions){
+  const section = document.getElementById('simSection');
+  const deposit = num(state.simDeposit);
+
+  if(!deposit || deposit <= 0 || validPositions.length === 0 || num(state.stopOutLevel) <= 0){
+    section.innerHTML = '';
+    return;
+  }
+
+  const simTotals = computeTotals(deposit);
+  const baseTotals = computeTotals(0);
+
+  const computedSim = validPositions.map(pos => {
+    const resultBase = findStopOutPrice(pos, 0);
+    const resultSim = findStopOutPrice(pos, deposit);
+    const currentPrice = getCurrentPrice(pos);
+    return { pos, resultBase, resultSim, currentPrice };
+  });
+
+  const rows = computedSim.map(({pos, resultBase, resultSim, currentPrice}) => {
+    if(!resultSim || resultSim.price === null){
+      return '';
+    }
+    const direction = resultSim.price > currentPrice ? 'subir' : 'descer';
+    let deltaHtml = '';
+    if(resultBase && resultBase.price !== null){
+      const delta = resultSim.price - resultBase.price;
+      const decimals = (pos.instrument === 'gold' || pos.instrument === 'index' || pos.instrument === 'crypto') ? 2 : 5;
+      const sign = delta >= 0 ? '+' : '';
+      deltaHtml = `<div class="sim-delta">${sign}${delta.toLocaleString('pt-PT',{minimumFractionDigits:decimals,maximumFractionDigits:decimals})} vs. sem dep&oacute;sito</div>`;
+    }
+    return `
+      <div class="result-row sim-row">
+        <div class="rleft">
+          <span class="rsym">${pos.symbol.toUpperCase()}<span class="sim-badge">Simulado</span></span>
+        </div>
+        <div class="rright">
+          <div class="rmsg">entra em stop out se ${direction} at&eacute; <b>${fmtPrice(resultSim.price, pos.instrument)}</b></div>
+          ${deltaHtml}
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  section.innerHTML = `
+    <div class="panel results">
+      <h2>Com dep&oacute;sito de ${fmtMoney(deposit)}</h2>
+      <div class="sim-summary">
+        <div class="stat">
+          <div class="label">Nova Equity</div>
+          <div class="value">${fmtMoney(simTotals.equity)}</div>
+        </div>
+        <div class="stat">
+          <div class="label">Novo N&iacute;vel de Margem</div>
+          <div class="value">${fmtPct(simTotals.marginLevel)}</div>
+        </div>
+      </div>
+      ${rows}
+    </div>
+  `;
+}
+
+function bindAccountFields(){
+  ['balance','credit','otherMargin','stopOutLevel','leverageFx','leverageGold','contractGold','contractFx','leverageIndex','contractIndex','leverageCrypto','contractCrypto'].forEach(id => {
+    const el = document.getElementById(id);
+    el.addEventListener('input', () => {
+      state[id] = el.value;
+      saveState();
+      renderPositions();
+      renderResults();
+    });
+  });
+  document.getElementById('advDetails').addEventListener('toggle', (e) => {
+    state.advancedOpen = e.target.open;
+    saveState();
+  });
+}
+
+document.getElementById('btnAdd').addEventListener('click', () => {
+  state.positions.push(defaultPosition());
+  saveState();
+  renderPositions();
+  renderResults();
+});
+
+document.getElementById('btnClearAll').addEventListener('click', () => {
+  const ok = confirm('Limpar tudo? Isto apaga a conta, as posições, os preços actuais e o simulador de depósito guardados neste dispositivo.');
+  if(!ok) return;
+
+  state = defaultState();
+  state.positions = [defaultPosition()];
+  saveState();
+
+  renderAccountFields();
+  renderPositions();
+  renderPricesPanel();
+  renderSimQuickButtons();
+  document.getElementById('simDeposit').value = '';
+  renderResults();
+});
+
+function renderSimQuickButtons(){
+  const wrap = document.getElementById('simQuick');
+  wrap.innerHTML = SIM_QUICK_VALUES.map(v =>
+    `<button type="button" data-quick="${v}" class="${num(state.simDeposit)===v?'active':''}">+$${v}</button>`
+  ).join('');
+  wrap.querySelectorAll('[data-quick]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const v = btn.getAttribute('data-quick');
+      state.simDeposit = state.simDeposit == v ? '' : v;
+      document.getElementById('simDeposit').value = state.simDeposit;
+      saveState();
+      renderSimQuickButtons();
+      renderResults();
+    });
+  });
+}
+
+function bindSimFields(){
+  const input = document.getElementById('simDeposit');
+  input.value = state.simDeposit;
+  input.addEventListener('input', () => {
+    state.simDeposit = input.value;
+    saveState();
+    renderSimQuickButtons();
+    renderResults();
+  });
+  document.getElementById('simClear').addEventListener('click', () => {
+    state.simDeposit = '';
+    input.value = '';
+    saveState();
+    renderSimQuickButtons();
+    renderResults();
+  });
+}
+
+document.getElementById('themeToggle').addEventListener('click', () => {
+  const current = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+  setTheme(current === 'dark' ? 'light' : 'dark');
+});
+
+// ---- Init ----
+applyTheme(getTheme()); // re-aplica para actualizar o ícone/título do botão, agora que já existe no DOM
+loadState();
+renderAccountFields();
+renderPositions();
+renderPricesPanel();
+bindSimFields();
+renderSimQuickButtons();
+renderResults();
+bindAccountFields();
+</script>
+</body>
+</html>
